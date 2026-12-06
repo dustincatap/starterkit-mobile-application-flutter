@@ -21,36 +21,36 @@ class PostsViewModel implements Initializable {
   final ValueNotifier<PostsListState> _postsState = ValueNotifier<PostsListState>(const PostsListLoadingState());
   ValueListenable<PostsListState> get postsState => _postsState;
 
+  bool _isRefreshingPosts = false;
+
   @override
   Future<void> onInitialize(Object? parameter) async {
     await onGetPosts();
   }
 
   Future<void> onGetPosts() async {
-    final Result<Iterable<PostEntity>> getPostsResult = await _postService.getPosts();
+    if (_isRefreshingPosts) {
+      return;
+    }
 
-    switch (getPostsResult) {
-      case Success<Iterable<PostEntity>>(value: final Iterable<PostEntity> postsToBeAdded):
-        _onAddNewPosts(postsToBeAdded);
+    _isRefreshingPosts = true;
 
-      case Failure<Iterable<PostEntity>>():
-        _postsState.value = PostsListErrorState(Localization.current.failedToGetPosts);
+    try {
+      final Result<Iterable<PostEntity>> getPostsResult = await _postService.getPosts();
+
+      switch (getPostsResult) {
+        case Success<Iterable<PostEntity>>(value: final Iterable<PostEntity> posts):
+          _postsState.value = PostsListLoadedState(List<PostEntity>.unmodifiable(posts));
+
+        case Failure<Iterable<PostEntity>>():
+          _postsState.value = PostsListErrorState(Localization.current.failedToGetPosts);
+      }
+    } finally {
+      _isRefreshingPosts = false;
     }
   }
 
   Future<void> onPostSelected(PostEntity post) async {
     await _navigationService.push(PostDetailsViewRoute(postId: post.id));
-  }
-
-  void _onAddNewPosts(Iterable<PostEntity> postsToBeAdded) {
-    final List<PostEntity> newPosts = <PostEntity>[];
-
-    if (_postsState.value case PostsListLoadedState(posts: final Iterable<PostEntity> currentPosts)) {
-      newPosts.addAll(currentPosts);
-    }
-
-    newPosts.addAll(postsToBeAdded);
-
-    _postsState.value = PostsListLoadedState(newPosts);
   }
 }

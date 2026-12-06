@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -63,15 +65,62 @@ void main() {
     });
 
     group('onGetPosts', () {
-      test('should add previous posts to new posts when called', () async {
-        const List<PostEntity> expectedPostEntities = <PostEntity>[PostEntity.empty, PostEntity.empty];
-        const PostsListLoadedState expectedPostState = PostsListLoadedState(expectedPostEntities);
+      test('should replace current posts with the latest posts when called', () async {
+        const PostEntity initialPost = PostEntity(id: 1, userId: 1, title: 'initial', body: 'initial');
+        const PostEntity latestPost = PostEntity(id: 2, userId: 1, title: 'latest', body: 'latest');
+        const PostsListLoadedState expectedPostState = PostsListLoadedState(<PostEntity>[latestPost]);
         when(
           mockPostService.getPosts(),
-        ).thenAnswer((_) async => const Success<List<PostEntity>>(<PostEntity>[PostEntity.empty]));
+        ).thenAnswer((_) async => const Success<List<PostEntity>>(<PostEntity>[initialPost]));
 
         final PostsViewModel unit = createUnitToTest();
         await unit.onInitialize(null);
+        when(
+          mockPostService.getPosts(),
+        ).thenAnswer((_) async => const Success<List<PostEntity>>(<PostEntity>[latestPost]));
+        await unit.onGetPosts();
+
+        verify(mockPostService.getPosts()).called(2);
+        expect(unit.postsState.value, equals(expectedPostState));
+      });
+
+      test('should not duplicate posts when called repeatedly', () async {
+        const List<PostEntity> expectedPostEntities = <PostEntity>[PostEntity.empty];
+        const PostsListLoadedState expectedPostState = PostsListLoadedState(expectedPostEntities);
+        when(mockPostService.getPosts()).thenAnswer((_) async => const Success<List<PostEntity>>(expectedPostEntities));
+
+        final PostsViewModel unit = createUnitToTest();
+        await unit.onInitialize(null);
+        await unit.onGetPosts();
+        await unit.onGetPosts();
+
+        expect(unit.postsState.value, equals(expectedPostState));
+      });
+
+      test('should ignore calls while posts are still loading', () async {
+        const List<PostEntity> expectedPostEntities = <PostEntity>[PostEntity.empty];
+        const PostsListLoadedState expectedPostState = PostsListLoadedState(expectedPostEntities);
+        final Completer<Result<Iterable<PostEntity>>> getPostsCompleter = Completer<Result<Iterable<PostEntity>>>();
+        when(mockPostService.getPosts()).thenAnswer((_) => getPostsCompleter.future);
+
+        final PostsViewModel unit = createUnitToTest();
+        final Future<void> firstCall = unit.onGetPosts();
+        final Future<void> secondCall = unit.onGetPosts();
+        getPostsCompleter.complete(const Success<List<PostEntity>>(expectedPostEntities));
+        await Future.wait(<Future<void>>[firstCall, secondCall]);
+
+        verify(mockPostService.getPosts()).called(1);
+        expect(unit.postsState.value, equals(expectedPostState));
+      });
+
+      test('should load posts again after a failed load', () async {
+        const List<PostEntity> expectedPostEntities = <PostEntity>[PostEntity.empty];
+        const PostsListLoadedState expectedPostState = PostsListLoadedState(expectedPostEntities);
+        when(mockPostService.getPosts()).thenAnswer((_) async => Failure<List<PostEntity>>(Exception()));
+
+        final PostsViewModel unit = createUnitToTest();
+        await unit.onGetPosts();
+        when(mockPostService.getPosts()).thenAnswer((_) async => const Success<List<PostEntity>>(expectedPostEntities));
         await unit.onGetPosts();
 
         verify(mockPostService.getPosts()).called(2);
