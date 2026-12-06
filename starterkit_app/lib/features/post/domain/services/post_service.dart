@@ -60,8 +60,7 @@ class PostService {
       if (isConnected) {
         final PostDataContract contract = await _postApi.getPost(postId);
         final PostDataObject dataObject = contract.toDataObject();
-        await _postRepository.deletePost(dataObject.postId);
-        await _postRepository.addOrUpdate(dataObject);
+        await _postRepository.addOrUpdatePost(dataObject);
       }
 
       final PostDataObject? dataObject = await _postRepository.getPost(postId);

@@ -1,5 +1,3 @@
-// coverage:ignore-file
-
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 import 'package:starterkit_app/core/data/database/app_database.dart';
@@ -12,9 +10,28 @@ class PostRepository extends BaseRepository<AppDatabase, PostDataTable, PostData
     implements Repository<PostDataTable, PostDataObject> {
   PostRepository(super.attachedDatabase);
 
-  Future<void> deletePost(int postId) async {
+  @override
+  Future<Iterable<PostDataObject>> getAll() {
+    final SimpleSelectStatement<PostDataTable, PostDataObject> query = select(table)
+      ..orderBy(<OrderClauseGenerator<PostDataTable>>[(PostDataTable t) => OrderingTerm.asc(t.postId)]);
+
+    return query.get();
+  }
+
+  Future<void> addOrUpdatePost(PostDataObject post) async {
     await transaction(() async {
-      await (delete(table)..where((PostDataTable t) => t.postId.equals(postId))).go();
+      final int updatedRows = await (update(table)..where((PostDataTable t) => t.postId.equals(post.postId))).write(
+        PostDataTableCompanion(
+          postId: Value<int>(post.postId),
+          userId: Value<int>(post.userId),
+          title: Value<String>(post.title),
+          body: Value<String>(post.body),
+        ),
+      );
+
+      if (updatedRows == 0) {
+        await into(table).insert(post);
+      }
     });
   }
 

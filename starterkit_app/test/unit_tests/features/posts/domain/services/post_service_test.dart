@@ -11,7 +11,6 @@ import 'package:starterkit_app/features/post/domain/models/post_data_contract.da
 import 'package:starterkit_app/features/post/domain/models/post_entity.dart';
 import 'package:starterkit_app/features/post/domain/services/post_service.dart';
 
-import '../../../../../test_matchers.dart';
 import 'post_service_test.mocks.dart';
 
 @GenerateNiceMocks(<MockSpec<Object>>[
@@ -157,7 +156,7 @@ void main() {
         expect(successResult.value, equals(expectedEntity));
       });
 
-      test('should add new post to repository when internet is connected', () async {
+      test('should update cached post in place when internet is connected', () async {
         const int expectedId = 1;
         const PostDataContract expectedContract = PostDataContract(userId: 1, id: expectedId, title: '', body: '');
 
@@ -170,8 +169,10 @@ void main() {
         final PostService unit = createUnitToTest();
         await unit.getPost(expectedId);
 
-        verify(mockPostRepository.deletePost(expectedId)).called(1);
-        verify(mockPostRepository.addOrUpdate(anyInstanceOf<PostDataObject>())).called(1);
+        final PostDataObject actualObject =
+            verify(mockPostRepository.addOrUpdatePost(captureAny)).captured.single as PostDataObject;
+        expect(actualObject.postId, equals(expectedId));
+        verifyNever(mockPostRepository.addOrUpdate(any));
       });
 
       test('should return post from repository when internet is not connected', () async {
