@@ -112,9 +112,6 @@ linter:
     # Conflicts with 'always_specify_types' that is used, so then we can't have this rule either.
     omit_local_variable_types: false
 
-    # Defining interfaces (abstract classes), with only one method, makes sense architecture wise.
-    one_member_abstracts: false
-
     # This rule is mostly about what style you want to use and enforce, if any.
     # It of course conflicts with rule prefer_single_quotes. Single quotes are easier to type.
     # On our ISO keyboards it is next to Enter key, and we don't need the Shift plus the far to
@@ -125,9 +122,6 @@ linter:
     # Flutter, which may have a `build` method with a single return, but that return is still
     # complex enough that a "body" is worth it, and it might not even fit on a single line.
     prefer_expression_function_bodies: false
-
-    # We already have parameter_assignments enabled, so this rule is redundant.
-    prefer_final_parameters: false
 
     # This rule goes against the preferred style of being explicit with declarations and hides
     # when a number is double, since we cannot declare it as 0.0 or 1.0 when it is double,

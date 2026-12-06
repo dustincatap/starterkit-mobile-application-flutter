@@ -1,5 +1,5 @@
 import 'package:injectable/injectable.dart';
-import 'package:starterkit_app/common/localization/generated/l10n.dart';
+import 'package:starterkit_app/common/localization/localization.dart';
 import 'package:starterkit_app/core/presentation/dialogs/dialog_action.dart';
 import 'package:starterkit_app/core/presentation/navigation/navigation_router.gr.dart';
 import 'package:starterkit_app/core/presentation/navigation/navigation_service.dart';
@@ -32,7 +32,7 @@ class DialogService {
         message: message,
         title: title,
         primaryText: primaryText,
-        secondaryText: secondaryText ?? Il8n.current.generalCancel,
+        secondaryText: secondaryText ?? Localization.current.generalCancel,
       ),
     );
 
@@ -50,7 +50,7 @@ class DialogService {
         message: message,
         title: title,
         primaryText: primaryText,
-        secondaryText: secondaryText ?? Il8n.current.generalCancel,
+        secondaryText: secondaryText ?? Localization.current.generalCancel,
       ),
     );
 

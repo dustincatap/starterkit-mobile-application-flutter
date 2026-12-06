@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:context_plus/context_plus.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:starterkit_app/core/presentation/navigation/navigation_router.gr.dart';
 import 'package:starterkit_app/core/presentation/views/view_model_builder.dart';
 import 'package:starterkit_app/core/presentation/views/view_model_provider.dart';

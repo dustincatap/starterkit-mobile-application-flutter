@@ -1,7 +1,6 @@
 // ignore_for_file: prefer-static-class
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:file/file.dart';
@@ -10,7 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart';
-import 'package:platform/platform.dart' as pl;
+import 'package:platform/platform.dart';
 import 'package:starterkit_app/core/service_registrar.dart';
 
 import 'test_utils.dart';
@@ -41,8 +40,7 @@ Future<void> loadFonts() async {
 
 Future<ByteData> _loadMaterialIcon() {
   const FileSystem fs = LocalFileSystem();
-  const pl.LocalPlatform platform = pl.LocalPlatform();
-  final Directory flutterRoot = fs.directory(platform.environment['FLUTTER_ROOT']);
+  final Directory flutterRoot = fs.directory(NativePlatform.current!.environment['FLUTTER_ROOT']);
 
   final File iconFont = flutterRoot.childFile(
     fs.path.join('bin', 'cache', 'artifacts', 'material_fonts', 'MaterialIcons-Regular.otf'),
@@ -88,7 +86,12 @@ extension WidgetTesterExtension on WidgetTester {
   Object matchGoldenFile(String name, Device device) {
     // Specify golden files to match depending on platform OS that rendered them
     // See https://github.com/flutter/flutter/issues/56383
-    final String platformGolden = join('goldens', Platform.operatingSystem, device.name, '${name}_golden.png');
+    final String platformGolden = join(
+      'goldens',
+      NativePlatform.current!.operatingSystem,
+      device.name,
+      '${name}_golden.png',
+    );
     return matchesGoldenFile(platformGolden);
   }
 }

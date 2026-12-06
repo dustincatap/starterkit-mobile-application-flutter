@@ -3,7 +3,6 @@ import java.util.Base64
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -74,8 +73,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlin {
-        jvmToolchain(17)
+    // Required since AGP 9 disables resValue by default; used below to set `app_name` from dart-defines.
+    buildFeatures {
+        resValues = true
     }
 
     sourceSets {
@@ -111,13 +111,19 @@ android {
             multiDexEnabled = true
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = if (keystoreFileExists) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
 
         debug {
             signingConfig = if (keystoreFileExists) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 

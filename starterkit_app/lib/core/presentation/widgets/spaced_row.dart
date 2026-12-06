@@ -1,6 +1,6 @@
 // coverage:ignore-file
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:starterkit_app/core/presentation/widgets/spaced_linear_layout.dart';
 
 /// A custom widget similar to [Row], but allows

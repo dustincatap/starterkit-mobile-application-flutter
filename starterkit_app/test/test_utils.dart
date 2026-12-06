@@ -2,8 +2,8 @@
 
 import 'dart:ui';
 
-import 'package:starterkit_app/common/localization/generated/l10n.dart';
+import 'package:starterkit_app/common/localization/localization.dart';
 
 Future<Il8n> setupLocale([String langCode = 'en']) {
-  return Il8n.load(Locale(langCode));
+  return Localization.load(Locale(langCode));
 }
