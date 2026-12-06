@@ -74,7 +74,7 @@ void main() {
         expect(result.value, equals(expectedEntities));
       });
 
-      test('should add new posts to repository when internet is connected', () async {
+      test('should replace cached posts with posts from api when internet is connected', () async {
         const Iterable<PostDataContract> expectedContracts = <PostDataContract>[
           PostDataContract(userId: 1, id: 1, title: '', body: ''),
         ];
@@ -85,25 +85,21 @@ void main() {
         final PostService unit = createUnitToTest();
         await unit.getPosts();
 
-        verify(mockPostRepository.addOrUpdateAll(anyInstanceOf<Iterable<PostDataObject>>())).called(1);
+        final Iterable<PostDataObject> actualObjects =
+            verify(mockPostRepository.replaceAll(captureAny)).captured.single as Iterable<PostDataObject>;
+        expect(actualObjects.map((PostDataObject object) => object.postId), equals(<int>[1]));
+        verifyNever(mockPostRepository.removeAll(any));
+        verifyNever(mockPostRepository.addOrUpdateAll(any));
       });
 
-      test('should remove existing posts from repository when internet is connected', () async {
-        const Iterable<PostDataContract> expectedContracts = <PostDataContract>[
-          PostDataContract(userId: 1, id: 1, title: '', body: ''),
-        ];
-        final Iterable<PostDataObject> expectedObjects = <PostDataObject>[
-          const PostDataObject(id: 'abc', postId: 1, userId: 1, title: '', body: ''),
-        ];
-
+      test('should not touch cached posts when api fails', () async {
         when(mockConnectivityService.isConnected()).thenAnswer((_) async => true);
-        when(mockPostApi.getPosts()).thenAnswer((_) async => expectedContracts.toList());
-        when(mockPostRepository.getAll()).thenAnswer((_) async => expectedObjects);
+        when(mockPostApi.getPosts()).thenThrow(Exception());
 
         final PostService unit = createUnitToTest();
         await unit.getPosts();
 
-        verify(mockPostRepository.removeAll(anyInstanceOf<Iterable<Object>>())).called(1);
+        verifyNever(mockPostRepository.replaceAll(any));
       });
 
       test('should return posts from repository when internet is not connected', () async {

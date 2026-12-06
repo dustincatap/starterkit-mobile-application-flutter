@@ -36,13 +36,7 @@ class PostService {
       if (isConnected) {
         final List<PostDataContract> contracts = await _postApi.getPosts();
         final List<PostDataObject> dataObjects = contracts.map((PostDataContract c) => c.toDataObject()).toList();
-        final Iterable<PostDataObject> existingDataObjects = await _postRepository.getAll();
-
-        if (existingDataObjects.isNotEmpty) {
-          await _postRepository.removeAll(existingDataObjects.map((PostDataObject dataObject) => dataObject.id));
-        }
-
-        await _postRepository.addOrUpdateAll(dataObjects);
+        await _postRepository.replaceAll(dataObjects);
       }
 
       final Iterable<PostDataObject> dataObjects = await _postRepository.getAll();

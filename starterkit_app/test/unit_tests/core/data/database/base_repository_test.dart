@@ -100,6 +100,39 @@ void main() {
       });
     });
 
+    group('replaceAll', () {
+      test('should replace existing objects with the given objects when called', () async {
+        final _TestWithIntIdRepository unit = createUnitToTest();
+
+        await unit.addOrUpdateAll(<TestDataObjectWithIntId>[
+          const TestDataObjectWithIntId(id: 1),
+          const TestDataObjectWithIntId(id: 2),
+        ]);
+        await unit.replaceAll(<TestDataObjectWithIntId>[
+          const TestDataObjectWithIntId(id: 2),
+          const TestDataObjectWithIntId(id: 3),
+        ]);
+        final Iterable<TestDataObjectWithIntId> actualObjects = await unit.getAll();
+
+        expect(actualObjects.map((TestDataObjectWithIntId object) => object.id), unorderedEquals(<int>[2, 3]));
+      });
+
+      test('should keep existing objects when replacing fails', () async {
+        Iterable<TestDataObjectWithIntId> failingObjects() sync* {
+          yield const TestDataObjectWithIntId(id: 2);
+          throw StateError('Failed to create object');
+        }
+
+        final _TestWithIntIdRepository unit = createUnitToTest();
+
+        await unit.addOrUpdate(const TestDataObjectWithIntId(id: 1));
+        await expectLater(unit.replaceAll(failingObjects()), throwsStateError);
+        final Iterable<TestDataObjectWithIntId> actualObjects = await unit.getAll();
+
+        expect(actualObjects.map((TestDataObjectWithIntId object) => object.id), equals(<int>[1]));
+      });
+    });
+
     group('delete', () {
       test('should delete object from database when called', () async {
         const TestDataObjectWithIntId expectedObject = TestDataObjectWithIntId(id: 1);

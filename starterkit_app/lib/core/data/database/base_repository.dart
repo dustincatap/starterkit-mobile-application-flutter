@@ -33,6 +33,14 @@ abstract class BaseRepository<
   }
 
   @override
+  Future<void> replaceAll(Iterable<TDataObject> objects) async {
+    await transaction(() async {
+      await delete(table).go();
+      await batch((Batch b) => b.insertAll(table, objects, mode: InsertMode.insertOrReplace));
+    });
+  }
+
+  @override
   Future<void> remove(Object id) async {
     await transaction(() async {
       await (delete(table)..where((TTable t) => t.id.equals(id))).go();
