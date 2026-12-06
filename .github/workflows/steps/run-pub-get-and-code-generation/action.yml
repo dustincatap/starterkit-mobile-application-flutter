@@ -16,12 +16,7 @@ runs:
       shell: bash
       working-directory: ${{ inputs.working_directory }}
 
-    - run: fvm dart pub global activate intl_utils
-      shell: bash
-      working-directory: ${{ inputs.working_directory }}
-      if: ${{ inputs.generate_intl == 'true' }}
-
-    - run: fvm dart pub global run intl_utils:generate
+    - run: fvm flutter gen-l10n
       shell: bash
       working-directory: ${{ inputs.working_directory }}
       if: ${{ inputs.generate_intl == 'true' }}

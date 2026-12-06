@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:starterkit_app/common/localization/generated/l10n.dart';
+import 'package:starterkit_app/common/localization/localization.dart';
 import 'package:starterkit_app/core/domain/models/result.dart';
 import 'package:starterkit_app/core/presentation/navigation/navigation_router.gr.dart';
 import 'package:starterkit_app/core/presentation/navigation/navigation_service.dart';
@@ -34,7 +34,7 @@ class PostsViewModel implements Initializable {
         _onAddNewPosts(postsToBeAdded);
 
       case Failure<Iterable<PostEntity>>():
-        _postsState.value = PostsListErrorState(Il8n.current.failedToGetPosts);
+        _postsState.value = PostsListErrorState(Localization.current.failedToGetPosts);
     }
   }
 

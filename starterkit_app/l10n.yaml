@@ -1,0 +1,6 @@
+arb-dir: lib/common/localization
+template-arb-file: intl_en.arb
+output-dir: lib/common/localization/generated
+output-localization-file: l10n.dart
+output-class: Il8n
+nullable-getter: false

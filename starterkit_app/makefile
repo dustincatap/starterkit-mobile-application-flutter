@@ -1,6 +1,6 @@
 codegen:
+	fvm flutter gen-l10n
 	fvm dart run build_runner build --delete-conflicting-outputs
-	fvm dart run intl_utils:generate
 	fvm dart run full_coverage
 	bash ../scripts/ignore_generated_files_from_coverage.sh
 	fvm dart fix --apply

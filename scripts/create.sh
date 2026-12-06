@@ -153,8 +153,8 @@ cd $PROJECT_DIR
 fvm install
 fvm dart format --line-length 120 .
 fvm flutter pub get
+fvm flutter gen-l10n
 fvm dart run build_runner build --delete-conflicting-outputs
-fvm dart run intl_utils:generate
 fvm dart fix --apply
 cd $DIR
 exit 0

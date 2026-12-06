@@ -2,7 +2,7 @@
 set -e
 
 # List of file patterns to ignore
-file_patterns=("*.gen.dart" "*.config.dart" "*.g.dart" "*.gr.dart" "*.reflectable.dart" "*.auto_mappr.dart" "messages_*.dart" "l10n.dart" "*.steps.dart" "*_api.dart")
+file_patterns=("*.gen.dart" "*.config.dart" "*.g.dart" "*.gr.dart" "*.reflectable.dart" "*.auto_mappr.dart" "messages_*.dart" "l10n.dart" "l10n_*.dart" "*.steps.dart" "*_api.dart")
 
 # Determine the correct sed command based on the operating system
 if [[ "$OSTYPE" == "darwin"* ]]; then

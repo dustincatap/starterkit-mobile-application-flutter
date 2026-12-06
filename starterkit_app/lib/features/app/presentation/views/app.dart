@@ -2,9 +2,10 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:context_plus/context_plus.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:starterkit_app/common/localization/generated/l10n.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart';
+import 'package:starterkit_app/common/localization/localization.dart';
 import 'package:starterkit_app/core/presentation/navigation/navigation_router.dart';
 import 'package:starterkit_app/core/presentation/navigation/navigation_router_delegate.dart';
 import 'package:starterkit_app/core/presentation/views/view_model_builder.dart';
@@ -52,12 +53,12 @@ class _AppState extends State<App> {
                   fontFamily: 'Roboto',
                 ),
                 localizationsDelegates: const <LocalizationsDelegate<Object>>[
-                  Il8n.delegate,
+                  Localization.delegate,
                   GlobalMaterialLocalizations.delegate,
                   GlobalWidgetsLocalizations.delegate,
                   GlobalCupertinoLocalizations.delegate,
                 ],
-                supportedLocales: Il8n.delegate.supportedLocales,
+                supportedLocales: Il8n.supportedLocales,
               );
             },
           );

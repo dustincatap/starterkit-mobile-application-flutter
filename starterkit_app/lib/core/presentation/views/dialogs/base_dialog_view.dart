@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:starterkit_app/core/presentation/view_models/dialogs/base_dialog_view_model.dart';
 import 'package:starterkit_app/core/presentation/views/view_model_builder.dart';
 import 'package:starterkit_app/core/presentation/widgets/build_context_extensions.dart';
@@ -10,15 +10,12 @@ abstract class BaseDialogView<T extends BaseDialogViewModel> extends StatelessWi
   final String? _secondaryText;
 
   const BaseDialogView({
-    String? message,
-    String? title,
-    String? primaryText,
-    String? secondaryText,
+    this._message,
+    this._title,
+    this._primaryText,
+    this._secondaryText,
     super.key,
-  }) : _message = message,
-       _title = title,
-       _primaryText = primaryText,
-       _secondaryText = secondaryText;
+  });
 
   @override
   Widget build(BuildContext context) {
