@@ -11,7 +11,6 @@ import 'package:starterkit_app/features/post/domain/models/post_data_contract.da
 import 'package:starterkit_app/features/post/domain/models/post_entity.dart';
 import 'package:starterkit_app/features/post/domain/services/post_service.dart';
 
-import '../../../../../test_matchers.dart';
 import 'post_service_test.mocks.dart';
 
 @GenerateNiceMocks(<MockSpec<Object>>[
@@ -74,7 +73,7 @@ void main() {
         expect(result.value, equals(expectedEntities));
       });
 
-      test('should add new posts to repository when internet is connected', () async {
+      test('should replace cached posts with posts from api when internet is connected', () async {
         const Iterable<PostDataContract> expectedContracts = <PostDataContract>[
           PostDataContract(userId: 1, id: 1, title: '', body: ''),
         ];
@@ -85,25 +84,21 @@ void main() {
         final PostService unit = createUnitToTest();
         await unit.getPosts();
 
-        verify(mockPostRepository.addOrUpdateAll(anyInstanceOf<Iterable<PostDataObject>>())).called(1);
+        final Iterable<PostDataObject> actualObjects =
+            verify(mockPostRepository.replaceAll(captureAny)).captured.single as Iterable<PostDataObject>;
+        expect(actualObjects.map((PostDataObject object) => object.postId), equals(<int>[1]));
+        verifyNever(mockPostRepository.removeAll(any));
+        verifyNever(mockPostRepository.addOrUpdateAll(any));
       });
 
-      test('should remove existing posts from repository when internet is connected', () async {
-        const Iterable<PostDataContract> expectedContracts = <PostDataContract>[
-          PostDataContract(userId: 1, id: 1, title: '', body: ''),
-        ];
-        final Iterable<PostDataObject> expectedObjects = <PostDataObject>[
-          const PostDataObject(id: 'abc', postId: 1, userId: 1, title: '', body: ''),
-        ];
-
+      test('should not touch cached posts when api fails', () async {
         when(mockConnectivityService.isConnected()).thenAnswer((_) async => true);
-        when(mockPostApi.getPosts()).thenAnswer((_) async => expectedContracts.toList());
-        when(mockPostRepository.getAll()).thenAnswer((_) async => expectedObjects);
+        when(mockPostApi.getPosts()).thenThrow(Exception());
 
         final PostService unit = createUnitToTest();
         await unit.getPosts();
 
-        verify(mockPostRepository.removeAll(anyInstanceOf<Iterable<Object>>())).called(1);
+        verifyNever(mockPostRepository.replaceAll(any));
       });
 
       test('should return posts from repository when internet is not connected', () async {
@@ -161,7 +156,7 @@ void main() {
         expect(successResult.value, equals(expectedEntity));
       });
 
-      test('should add new post to repository when internet is connected', () async {
+      test('should update cached post in place when internet is connected', () async {
         const int expectedId = 1;
         const PostDataContract expectedContract = PostDataContract(userId: 1, id: expectedId, title: '', body: '');
 
@@ -174,8 +169,10 @@ void main() {
         final PostService unit = createUnitToTest();
         await unit.getPost(expectedId);
 
-        verify(mockPostRepository.deletePost(expectedId)).called(1);
-        verify(mockPostRepository.addOrUpdate(anyInstanceOf<PostDataObject>())).called(1);
+        final PostDataObject actualObject =
+            verify(mockPostRepository.addOrUpdatePost(captureAny)).captured.single as PostDataObject;
+        expect(actualObject.postId, equals(expectedId));
+        verifyNever(mockPostRepository.addOrUpdate(any));
       });
 
       test('should return post from repository when internet is not connected', () async {

@@ -10,6 +10,8 @@ abstract interface class Repository<TTable extends DataTable, TDataObject extend
 
   Future<void> addOrUpdateAll(Iterable<TDataObject> objects);
 
+  Future<void> replaceAll(Iterable<TDataObject> objects);
+
   Future<void> remove(TDataObject object);
 
   Future<void> removeAll(Iterable<int> ids);
