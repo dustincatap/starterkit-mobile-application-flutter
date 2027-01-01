@@ -42,7 +42,7 @@ dev_dependencies:
   full_coverage: ^1.0.0
   injectable_generator: ^3.1.3
   json_serializable: ^6.15.2
-  mockito: ^5.8.1
+  mockito: ^5.9.1
   retrofit_generator: ^10.3.3
 
 flutter:
